@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090c1c">
+<title>GIONIX — Plataforma de juegos para PC</title>
+<style>
+  :root {
+    --bg: #080b18;
+    --bg2: #0f142c;
+    --card: #131937;
+    --line: #27326b;
+    --cy: #2AD4FF;
+    --vi: #8A3FFC;
+    --go: #FFD426;
+    --ok: #38E39B;
+    --err: #FF6B7A;
+    --txt: #f2f5ff;
+    --mut: #a3aed6;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 82% -8%, rgba(138, 63, 252, .28), transparent 60%),
+      radial-gradient(700px 420px at 10% 8%, rgba(42, 212, 255, .18), transparent 60%),
+      var(--bg);
+    color: var(--txt);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; color: inherit; }
+  .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 22px; }
+
+  /* Barra superior */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(8, 11, 24, .82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; min-height: 70px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 900; font-size: 22px; letter-spacing: .06em;
+  }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--cy), var(--vi));
+    box-shadow: 0 6px 20px rgba(42, 212, 255, .3);
+    font-size: 18px; color: #071022;
+  }
+  .links { display: flex; gap: 22px; color: var(--mut); font-weight: 600; font-size: 15px; }
+  .links a:hover { color: #fff; }
+  .account { display: flex; align-items: center; gap: 10px; }
+
+  /* Botones */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 12px; padding: 11px 20px;
+    font-weight: 800; font-size: 14px; cursor: pointer;
+    transition: transform .12s, filter .15s, background .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri {
+    color: #081226;
+    background: linear-gradient(135deg, #FFE465, var(--go));
+    box-shadow: 0 8px 26px rgba(255, 212, 38, .28);
+  }
+  .btn.cy {
+    color: #051624;
+    background: linear-gradient(135deg, #74EAFF, var(--cy));
+    box-shadow: 0 8px 24px rgba(42, 212, 255, .25);
+  }
+  .btn.ghost {
+    color: var(--txt);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14);
+  }
+  .btn.lg { padding: 15px 28px; font-size: 16px; border-radius: 14px; }
+  .btn.sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+
+  .user-pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 14px 5px 6px;
+    font-weight: 700; font-size: 14px;
+  }
+  .user-pill .av {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; font-size: 13px;
+    color: #081226; background: linear-gradient(135deg, var(--cy), var(--ok));
+  }
+
+  /* Portada */
+  .hero {
+    display: grid; grid-template-columns: 1.15fr .85fr;
+    align-items: center; gap: 40px; padding: 66px 0 56px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--cy);
+    background: rgba(42, 212, 255, .1);
+    border: 1px solid rgba(42, 212, 255, .3);
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 56px); line-height: 1.06;
+    font-weight: 900; letter-spacing: -.02em; margin-bottom: 16px;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--cy), #a970ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead {
+    font-size: 17px; color: var(--mut); max-width: 520px; margin-bottom: 28px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .dl-note { margin-top: 12px; font-size: 13px; color: var(--mut); }
+
+  /* Maqueta del launcher */
+  .mock {
+    background: linear-gradient(160deg, #161d3e, #0c1026);
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(42, 212, 255, .08);
+  }
+  .mock-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    font-size: 12px; color: var(--mut); font-weight: 700;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #38447a; display: block; }
+  .dots i:first-child { background: #ff5f6d; }
+  .dots i:nth-child(2) { background: #ffd426; }
+  .dots i:nth-child(3) { background: #38e39b; }
+  .mock-banner {
+    border-radius: 16px; padding: 24px 20px;
+    background: linear-gradient(135deg, #2b1f7a, #0e6391 65%, #16a078);
+    position: relative; overflow: hidden; margin-bottom: 14px;
+  }
+  .mock-banner b { font-size: 24px; display: block; letter-spacing: .02em; }
+  .mock-banner span { font-size: 13px; color: #dbe9ff; }
+  .mock-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(8, 11, 24, .6); border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 12px; padding: 10px 14px; font-size: 13px;
+  }
+  .mock-bar .tag {
+    padding: 5px 12px; border-radius: 8px;
+    background: var(--cy); color: #051624; font-weight: 800; font-size: 12px;
+  }
+
+  /* Secciones */
+  section { padding: 48px 0; }
+  .sec-head {
+    display: flex; align-items: end; justify-content: space-between; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .sec-head h2 { font-size: 28px; font-weight: 900; }
+  .sec-head p { color: var(--mut); font-size: 14px; }
+
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+  .game {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .16s, border-color .16s;
+  }
+  .game:hover { transform: translateY(-3px); border-color: var(--cy); }
+  .game-art {
+    height: 158px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(135deg, #3f2294, #146aa8 60%, #19a176);
+  }
+  .game-art.soon { background: linear-gradient(135deg, #1d234a, #2c1e66); }
+  .badge {
+    align-self: flex-start;
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    background: rgba(8, 11, 24, .65); border: 1px solid rgba(255, 255, 255, .2);
+  }
+  .badge.ok { color: var(--ok); border-color: rgba(56, 227, 155, .45); }
+  .badge.go { color: var(--go); border-color: rgba(255, 212, 38, .45); }
+  .game-art h3 { font-size: 26px; font-weight: 900; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+  .game-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .game-body p { color: var(--mut); font-size: 14px; flex: 1; }
+  .game-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13px; color: var(--mut);
+  }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px;
+  }
+  .step .num {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center; font-weight: 900; margin-bottom: 12px;
+    color: #081226; background: linear-gradient(135deg, var(--cy), var(--vi));
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--mut); font-size: 14px; }
+
+  footer {
+    margin-top: 40px; padding: 28px 0 40px;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    color: var(--mut); font-size: 13px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* Modal de cuenta */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center; padding: 20px;
+    background: rgba(5, 7, 18, .78); backdrop-filter: blur(6px);
+  }
+  .modal-bg[hidden] { display: none; }
+  .modal {
+    width: min(420px, 100%);
+    background: #121836; border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+    display: grid; gap: 16px;
+  }
+  .modal header {
+    position: static; background: none; border: 0; padding: 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal h3 { font-size: 21px; font-weight: 900; }
+  .x-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 0;
+    background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; font-size: 17px;
+  }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0a0e22; padding: 5px; border-radius: 12px; }
+  .tab {
+    border: 0; border-radius: 8px; padding: 9px; font-weight: 700; font-size: 14px;
+    background: none; color: var(--mut); cursor: pointer;
+  }
+  .tab.on { background: var(--cy); color: #051624; }
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 5px; font-size: 13px; color: var(--mut); font-weight: 600; }
+  input {
+    width: 100%; padding: 11px 13px; border-radius: 11px;
+    background: #0a0e22; border: 1px solid #303d7e; outline: none;
+    color: #fff; font-size: 15px;
+  }
+  input:focus { border-color: var(--cy); }
+  .msg { font-size: 13px; font-weight: 700; color: var(--err); min-height: 18px; }
+  .msg.ok { color: var(--ok); }
+  .sep { text-align: center; font-size: 12px; color: var(--mut); }
+  .btn.google { background: #fff; color: #16182c; }
+
+  @media (max-width: 820px) {
+    .links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 40px 0 32px; gap: 28px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#inicio">
+      <span class="logo-mark">G</span>
+      <span>GIONIX</span>
+    </a>
+    <nav class="links">
+      <a href="#inicio">Inicio</a>
+      <a href="#juegos">Juegos</a>
+      <a href="#como-funciona">Cómo funciona</a>
+    </nav>
+    <div class="account" id="account-area">
+      <button class="btn cy sm" id="open-login">Iniciar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="inicio">
+  <section class="hero">
+    <div>
+      <span class="pill">Plataforma de PC · 100% Gratis</span>
+      <h1>Tus juegos, <span>en un solo lugar</span></h1>
+      <p class="lead">
+        Creá tu cuenta de GIONIX, instalá el launcher para Windows y jugá directo desde tu PC, sin abrir el navegador y con actualizaciones automáticas.
+      </p>
+      <div class="cta-row">
+        <a class="btn pri lg" id="dl-btn" href="https://github.com/giova-lgtm/GIONIX/releases/latest/download/GIONIX-Setup.exe" target="_blank" rel="noopener">
+          Descargar Launcher
+        </a>
+        <a class="btn ghost lg" href="#juegos">Ver juegos</a>
+      </div>
+      <p class="dl-note" id="dl-meta">Windows 10/11 · Versión 0.1.0</p>
+    </div>
+
+    <aside class="mock" aria-label="Vista previa del launcher GIONIX">
+      <div class="mock-top">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span>GIONIX Launcher</span>
+      </div>
+      <div class="mock-banner">
+        <b>STRIKE SQUAD</b>
+        <span>Fútbol arcade con habilidades, pase y tienda</span>
+      </div>
+      <div class="mock-bar">
+        <span>Biblioteca · 1 juego</span>
+        <span class="tag">INSTALAR</span>
+      </div>
+    </aside>
+  </section>
+
+  <section id="juegos">
+    <div class="sec-head">
+      <div>
+        <h2>Catálogo de juegos</h2>
+        <p>Cargado en vivo desde tu repositorio de GIONIX.</p>
+      </div>
+    </div>
+    <div class="games" id="games-grid"></div>
+  </section>
+
+  <section id="como-funciona">
+    <div class="sec-head">
+      <div>
+        <h2>Cómo empezar</h2>
+        <p>Todo con la misma cuenta que ya usás en Strike Squad.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Iniciá sesión</h3>
+        <p>Usá tu correo y contraseña o Google. Tu progreso y nombre de usuario quedan vinculados.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Instalá el Launcher</h3>
+        <p>Bajá GIONIX para Windows y abrilo desde tu escritorio como cualquier plataforma de PC.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Jugá y actualizá</h3>
+        <p>Elegí un juego de la biblioteca, apretá Instalar y recibí cada versión nueva automáticamente.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 GIONIX · Plataforma independiente</span>
+    <span id="footer-status">Windows 10 / 11</span>
+  </footer>
+</main>
+
+<!-- Modal de inicio de sesión -->
+<div class="modal-bg" id="auth-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <header>
+      <h3 id="auth-title">Iniciar sesión</h3>
+      <button class="x-btn" id="close-login" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="tabs">
+      <button class="tab on" data-mode="in" type="button">Iniciar sesión</button>
+      <button class="tab" data-mode="up" type="button">Crear cuenta</button>
+    </div>
+    <form id="auth-form" novalidate>
+      <label>Correo electrónico
+        <input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+      </label>
+      <label>Contraseña
+        <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required>
+      </label>
+      <p class="msg" id="auth-msg" role="alert"></p>
+      <button class="btn pri" type="submit" id="auth-submit">Entrar</button>
+    </form>
+    <div class="sep">o también</div>
+    <button class="btn google" type="button" id="google-btn">Entrar con Google</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth, onAuthStateChanged,
+    signInWithEmailAndPassword, createUserWithEmailAndPassword,
+    GoogleAuthProvider, signInWithPopup, signOut
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const CATALOG_URL = "https://raw.githubusercontent.com/giova-lgtm/GIONIX/main/catalog.json";
+  const FALLBACK_CATALOG = {
+    platform: "GIONIX",
+    launcher: {
+      version: "0.1.0",
+      downloadUrl: "https://github.com/giova-lgtm/GIONIX/releases/latest/download/GIONIX-Setup.exe"
+    },
+    games: [
+      {
+        id: "strike-squad",
+        name: "Strike Squad",
+        version: "1.0.0",
+        description: "Fútbol arcade con habilidades especiales, pase de temporada y tienda.",
+        downloadUrl: "",
+        status: "coming_soon"
+      }
+    ]
+  };
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDYDbIB-1Vcp4p0E3t9QDo4ln19JQp7Tpw",
+    authDomain: "strike-squad-c6678.firebaseapp.com",
+    projectId: "strike-squad-c6678",
+    storageBucket: "strike-squad-c6678.firebasestorage.app",
+    messagingSenderId: "22340004989",
+    appId: "1:22340004989:web:07ad665ede8f14ff2b5514"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  auth.languageCode = "es";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const safeHttps = u => (typeof u === "string" && /^https:\/\//.test(u)) ? u : "";
+
+  /* ---- Catálogo en vivo desde GitHub ---- */
+  function renderCatalog(cat) {
+    const ver = cat?.launcher?.version || "0.1.0";
+    const url = safeHttps(cat?.launcher?.downloadUrl);
+    if (url) $("dl-btn").href = url;
+    $("dl-meta").textContent = Windows 10/11 · Versión ${ver} · El instalador se activa al publicar la primera versión;
+
+    const grid = $("games-grid");
+    const games = Array.isArray(cat?.games) ? cat.games : [];
+    grid.innerHTML = games.map(g => {
+      const ready = g.status === "available";
+      return `
+        <article class="game">
+          <div class="game-art">
+            <span class="badge ${ready ? "ok" : "go"}">${ready ? "Disponible" : "Próximamente"}</span>
+            <h3>${esc(g.name)}</h3>
+          </div>
+          <div class="game-body">
+            <p>${esc(g.description)}</p>
+            <div class="game-foot">
+              <span>Versión ${esc(g.version || "1.0.0")}</span>
+              <span>${ready ? "Listo en el launcher" : "En preparación"}</span>
+            </div>
+          </div>
+        </article>`;
+    }).join("") + `
+      <article class="game">
+        <div class="game-art soon">
+          <span class="badge">Futuro</span>
+          <h3>Próximo juego</h3>
+        </div>
+        <div class="game-body">
+          <p>Sumá nuevos títulos a GIONIX agregándolos a catalog.json sin cambiar la página web.</p>
+          <div class="game-foot"><span>PC · Windows</span><span>Espacio libre</span></div>
+        </div>
+      </article>`;
+  }
+
+  renderCatalog(FALLBACK_CATALOG);
+  fetch(CATALOG_URL)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => { if (data) renderCatalog(data); })
+    .catch(() => {});
+
+  /* ---- Cuenta con tu Firebase actual ---- */
+  let mode = "in";
+  const ERR = {
+    "auth/invalid-credential": "Correo o contraseña incorrectos.",
+    "auth/invalid-email": "Ese correo no parece válido.",
+    "auth/email-already-in-use": "Ese correo ya tiene una cuenta.",
+    "auth/weak-password": "Usá una contraseña de 6 caracteres o más.",
+    "auth/popup-closed-by-user": "Cerraste la ventana de Google antes de terminar.",
+    "auth/popup-blocked": "El navegador bloqueó la ventana emergente de Google.",
+    "auth/unauthorized-domain": "Falta autorizar este dominio en Firebase (Dominios autorizados).",
+    "auth/network-request-failed": "No hay conexión. Revisá internet."
+  };
+
+  function setMode(next) {
+    mode = next;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+    $("auth-title").textContent = mode === "up" ? "Crear cuenta" : "Iniciar sesión";
+    $("auth-submit").textContent = mode === "up" ? "Crear cuenta" : "Entrar";
+    $("auth-pass").autocomplete = mode === "up" ? "new-password" : "current-password";
+    say("");
+  }
+
+  function say(text, ok = false) {
+    const el = $("auth-msg");
+    el.textContent = text;
+    el.className = "msg" + (ok ? " ok" : "");
+  }
+
+  function openModal() { $("auth-modal").hidden = false; $("auth-email").focus(); }
+  function closeModal() { $("auth-modal").hidden = true; say(""); }
+
+  function renderAccount(user, label) {
+    const box = $("account-area");
+    if (!user) {
+      box.innerHTML = <button class="btn cy sm" id="open-login">Iniciar sesión</button>;
+      $("open-login").addEventListener("click", openModal);
+      return;
+    }
+    const name = label || user.displayName || user.email || "Jugador";
+    const initial = name.trim().charAt(0).toUpperCase() || "G";
+    box.innerHTML = `
+      <span class="user-pill"><span class="av">${esc(initial)}</span><span>${esc(name)}</span></span>
+      <button class="btn ghost sm" id="logout-btn">Salir</button>`;
+    $("logout-btn").addEventListener("click", () => signOut(auth));
+  }
+
+  $("open-login").addEventListener("click", openModal);
+  $("close-login").addEventListener("click", closeModal);
+  $("auth-modal").addEventListener("click", e => { if (e.target.id === "auth-modal") closeModal(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("auth-modal").hidden) closeModal(); });
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  $("auth-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("auth-email").value.trim();
+    const pass = $("auth-pass").value;
+    if (!email || !pass) { say("Completá tu correo y contraseña."); return; }
+    say("Conectando...", true);
+    try {
+      if (mode === "up") await createUserWithEmailAndPassword(auth, email, pass);
+      else await signInWithEmailAndPassword(auth, email, pass);
+      closeModal();
+    } catch (err) {
+      say(ERR[err.code] || "No se pudo ingresar. Probá otra vez.");
+    }
+  });
+
+  $("google-btn").addEventListener("click", async () => {
+    say("Seguí en la ventana de Google...", true);
+    try {
+      const p = new GoogleAuthProvider();
+      p.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(auth, p);
+      closeModal();
+    } catch (err) {
+      say(ERR[err.code] || "No se pudo entrar con Google.");
+    }
+  });
+
+  onAuthStateChanged(auth, async user => {
+    renderAccount(user, "");
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists() && snap.data().username && auth.currentUser?.uid === user.uid) {
+        renderAccount(user, snap.data().username);
+      }
+    } catch (e) {}
+  });
+</script>
+</body>
+</html>

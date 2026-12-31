@@ -512,7 +512,7 @@
   function renderAccount(user, label) {
     const box = $("account-area");
     if (!user) {
-      box.innerHTML = <button class="btn cy sm" id="open-login">Iniciar sesión</button>;
+     box.innerHTML = '<button class="btn cy sm" id="open-login">Iniciar sesión</button>';
       $("open-login").addEventListener("click", openModal);
       return;
     }

@@ -439,7 +439,7 @@
     const ver = cat?.launcher?.version || "0.1.0";
     const url = safeHttps(cat?.launcher?.downloadUrl);
     if (url) $("dl-btn").href = url;
-    $("dl-meta").textContent = Windows 10/11 · Versión ${ver} · El instalador se activa al publicar la primera versión;
+   $("dl-meta").textContent = "Windows 10/11 · Versión " + ver + " · El instalador se activa al publicar la primera versión";
 
     const grid = $("games-grid");
     const games = Array.isArray(cat?.games) ? cat.games : [];

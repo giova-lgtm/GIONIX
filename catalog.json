@@ -2,17 +2,31 @@
   "platform": "GIONIX",
   "launcher": {
     "version": "0.1.0",
-    "downloadUrl": "https://github.com/giova-lgtm/GIONIX/releases/latest/download/GIONIX-Setup.exe"
+    "downloadUrl": "https://github.com/giova-lgtm/GIONIX/releases/latest/download/GIONIX-Setup.exe",
+    "discordUrl": ""
   },
   "games": [
     {
       "id": "strike-squad",
       "name": "Strike Squad",
       "version": "1.0.0",
+      "price": "free",
       "description": "Fútbol arcade con habilidades especiales, pase de temporada y tienda.",
+      "imageUrl": "https://raw.githubusercontent.com/giova-lgtm/GIONIX/main/strike-squad.jpg",
       "downloadUrl": "https://raw.githubusercontent.com/giova-lgtm/GIONIX/main/strike-squad.html",
       "entry": "index.html",
       "status": "available"
+    }
+  ],
+  "news": [
+    {
+      "id": "ss-s1",
+      "tag": "Temporada",
+      "title": "¡Temporada 1 en Strike Squad!",
+      "summary": "Nuevo pase, eventos y ofertas especiales de la tienda.",
+      "body": "Ya arrancó la Temporada 1 de Strike Squad dentro de GIONIX. Jugá partidos para subir de nivel tu pase, desbloquear skins, efectos de tiro y competir en torneos por monedas y sobres.",
+      "date": "31 dic. 2026",
+      "imageUrl": "https://raw.githubusercontent.com/giova-lgtm/GIONIX/main/strike-squad.jpg"
     }
   ]
 }
